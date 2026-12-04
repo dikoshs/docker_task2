@@ -7,20 +7,22 @@ pipeline {
     }
     stages {
         stage('Build') {
-            steps { sh '$COMPOSE build tests' }
+            steps { bat '%COMPOSE% build tests' }
         }
         stage('Lint') {
-            steps { sh '$COMPOSE run --rm --no-deps tests sh -c "ruff check . && ruff format --check ."' }
+            steps { bat '%COMPOSE% run --rm --no-deps tests sh -c "ruff check . && ruff format --check ."' }
         }
         stage('Test') {
-            steps { sh '$COMPOSE run --name ci-tests tests' }
+            steps { bat '%COMPOSE% run --name ci-tests tests' }
         }
     }
     post {
         always {
-            sh 'rm -f report.xml; docker cp ci-tests:/srv/report.xml report.xml || true'
+            bat 'if exist report.xml del report.xml'
+            bat 'docker cp ci-tests:/srv/report.xml report.xml || exit /b 0'
             junit testResults: 'report.xml', allowEmptyResults: true
-            sh 'docker rm -f ci-tests || true; $COMPOSE down -v'
+            bat 'docker rm -f ci-tests || exit /b 0'
+            bat '%COMPOSE% down -v'
         }
     }
 }
