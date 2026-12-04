@@ -3,7 +3,7 @@ pipeline {
     triggers { pollSCM('H/2 * * * *') }
     options { disableConcurrentBuilds() }
     environment {
-        PATH = "C:/Users/admin/AppData/Local/Programs/DockerDesktop/resources/bin/docker.exe"
+        PATH = "C:\\Windows\\System32;C:\\Windows;C:\\Users\\admin\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin;${env.PATH}"
         COMPOSE = 'docker compose -p ci -f docker-compose.test.yml'
     }
     stages {
